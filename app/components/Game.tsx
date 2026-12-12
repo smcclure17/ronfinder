@@ -13,6 +13,8 @@ type Photo = {
   lat: number
   lon: number
   time: string
+  width: number
+  height: number
 }
 
 type LatLng = { lat: number; lng: number }
@@ -31,6 +33,7 @@ type Phase = 'intro' | 'guessing' | 'results' | 'finished'
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const NUMBER_WORDS = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 const ROUND_MAX = 100
+const PHOTOS_PER_GAME = 5
 
 // --- Scoring: 50 for where + 50 for when ---------------------------------
 
@@ -102,7 +105,11 @@ function formatTaken(iso: string) {
 }
 
 function photoSrc(photo: Photo) {
-  return `/images/png/${photo.name}.png`
+  return `/images/photos/${photo.name}.jpg`
+}
+
+function pickPhotos(photos: Photo[]) {
+  return shuffle(photos).slice(0, PHOTOS_PER_GAME)
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -122,7 +129,7 @@ export default function Game({ photos }: { photos: Photo[] }) {
   use(browser('The photo order is shuffled randomly on each visit.'))
 
   const years = photoYears(photos)
-  const [shuffled, setShuffled] = useState(() => shuffle(photos))
+  const [shuffled, setShuffled] = useState(() => pickPhotos(photos))
   const [phase, setPhase] = useState<Phase>('intro')
   const [round, setRound] = useState(0)
   const [results, setResults] = useState<RoundResult[]>([])
@@ -168,7 +175,7 @@ export default function Game({ photos }: { photos: Photo[] }) {
   }
 
   function playAgain() {
-    setShuffled(shuffle(photos))
+    setShuffled(pickPhotos(photos))
     setRound(0)
     setResults([])
     resetGuess()
@@ -223,7 +230,7 @@ export default function Game({ photos }: { photos: Photo[] }) {
           </Pill>
         </div>
 
-        {photoOpen && <PhotoViewer src={photoSrc(photo)} onClose={() => setPhotoOpen(false)} />}
+        {photoOpen && <PhotoViewer photo={photo} onClose={() => setPhotoOpen(false)} />}
       </div>
     )
   }
@@ -242,8 +249,8 @@ export default function Game({ photos }: { photos: Photo[] }) {
             <Image
               src={photoSrc(photo)}
               alt="Where was this taken?"
-              width={3024}
-              height={4032}
+              width={photo.width}
+              height={photo.height}
               sizes="(min-width: 768px) 50vw, 100vw"
               className="w-auto h-auto max-w-full max-h-[calc(100dvh-8.5rem)] rounded-lg md:w-full md:h-full md:max-w-none md:max-h-none md:object-cover md:rounded-none"
               priority
@@ -519,7 +526,7 @@ function Finished({ results, onPlayAgain }: { results: RoundResult[]; onPlayAgai
   )
 }
 
-function PhotoViewer({ src, onClose }: { src: string; onClose: () => void }) {
+function PhotoViewer({ photo, onClose }: { photo: Photo; onClose: () => void }) {
   return (
     <div
       className="fixed inset-0 z-[2000] bg-white animate-fade-in flex items-center justify-center p-4 pt-14"
@@ -532,10 +539,10 @@ function PhotoViewer({ src, onClose }: { src: string; onClose: () => void }) {
         ✕
       </button>
       <Image
-        src={src}
+        src={photoSrc(photo)}
         alt="This round's photo"
-        width={3024}
-        height={4032}
+        width={photo.width}
+        height={photo.height}
         sizes="100vw"
         className="w-auto h-auto max-w-full max-h-full rounded-lg"
       />
