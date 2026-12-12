@@ -48,11 +48,11 @@ function whenScore(days: number) {
 }
 
 function verdict(points: number) {
-  if (points >= 90) return 'Nailed it'
-  if (points >= 70) return 'So close'
-  if (points >= 45) return 'Warm'
-  if (points >= 20) return 'Cold'
-  return 'Not even close'
+  if (points >= 90) return 'Yessssss'
+  if (points >= 70) return 'Ok close'
+  if (points >= 45) return 'Ehhh'
+  if (points >= 20) return 'Sorta'
+  return 'Do u know us at all wtf'
 }
 
 const RANKS: [number, string][] = [
@@ -185,10 +185,12 @@ export default function Game({ photos }: { photos: Photo[] }) {
   if (phase === 'intro') {
     const count = NUMBER_WORDS[shuffled.length] ?? String(shuffled.length)
     return (
-      <div className="flex flex-col items-center justify-center min-h-dvh p-6 gap-6 text-center animate-fade-in">
-        <h1 className="font-display text-5xl">RonFinder</h1>
-        <p className="text-lg italic">{count} photos. Where and when?</p>
-        <Pill onClick={() => setPhase('guessing')} highlighted className="px-12 mt-4">
+      <div className="flex flex-col items-center justify-center min-h-dvh p-6 gap-2 text-center animate-fade-in">
+        <h1 className="font-display text-5xl">
+          <span className="text-forest">Ron</span>Finder
+        </h1>
+        <p className="text-lg italic">It's like Geoguessr but for us</p>
+        <Pill onClick={() => setPhase('guessing')} highlighted className="px-12 mt-2">
           Play
         </Pill>
       </div>
@@ -352,7 +354,7 @@ function WhenPicker({
                 key={y}
                 onClick={() => onYear(y)}
                 className={`px-3 py-0.5 rounded-full text-sm font-semibold cursor-pointer ${
-                  y === year ? 'bg-black text-white' : 'text-olive'
+                  y === year ? 'bg-forest text-white' : 'text-olive'
                 }`}
               >
                 {y}
@@ -368,7 +370,7 @@ function WhenPicker({
             key={name}
             onClick={() => onMonth(m)}
             className={`h-10 rounded-md font-bold text-sm cursor-pointer transition-colors ${
-              m === month ? 'bg-olive text-white' : 'bg-beige'
+              m === month ? 'bg-forest text-white' : 'bg-beige'
             }`}
           >
             {name}
@@ -376,21 +378,20 @@ function WhenPicker({
         ))}
       </div>
 
-      {month !== null && (
-        <div className="no-scrollbar flex gap-1.5 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 pb-1 animate-fade-in">
-          {Array.from({ length: daysIn(year, month) }, (_, i) => i + 1).map((d) => (
-            <button
-              key={d}
-              onClick={() => onDay(d)}
-              className={`shrink-0 w-10 h-10 rounded-md text-sm font-semibold cursor-pointer transition-colors ${
-                d === day ? 'bg-olive text-white' : 'bg-beige'
-              }`}
-            >
-              {d}
-            </button>
-          ))}
-        </div>
-      )}
+      {/* Always shown so picking a month doesn't shift the layout */}
+      <div className="no-scrollbar flex gap-1.5 overflow-x-auto -mx-4 px-4 md:mx-0 md:px-0 pb-1">
+        {Array.from({ length: month === null ? 30 : daysIn(year, month) }, (_, i) => i + 1).map((d) => (
+          <button
+            key={d}
+            onClick={() => onDay(d)}
+            className={`shrink-0 w-10 h-10 rounded-md text-sm font-semibold cursor-pointer transition-colors ${
+              d === day ? 'bg-forest text-white' : 'bg-beige'
+            }`}
+          >
+            {d}
+          </button>
+        ))}
+      </div>
     </div>
   )
 }
@@ -402,7 +403,7 @@ function Progress({ total, done, className = '' }: { total: number; done: number
         <span
           key={i}
           className={`w-2.5 h-2.5 rounded-full ${
-            i < done ? 'bg-black' : i === done ? 'ring-2 ring-black ring-inset' : 'bg-beige'
+            i < done ? 'bg-forest' : i === done ? 'ring-2 ring-forest ring-inset' : 'bg-beige'
           }`}
         />
       ))}

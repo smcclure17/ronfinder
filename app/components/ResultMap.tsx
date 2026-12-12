@@ -1,17 +1,14 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { MapContainer, TileLayer, CircleMarker, Marker, Polyline, Tooltip, useMap } from 'react-leaflet'
+import { MapContainer, CircleMarker, Marker, Polyline, Tooltip, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import {
-  TILE_URL,
-  TILE_ATTRIBUTION,
-  TILE_CLASS,
   GUESS_MARKER,
   MARKER_RADIUS,
   showZoomButtons,
 } from './mapStyle'
-import MapCredit from './MapCredit'
+import BaseMap from './BaseMap'
 
 type LatLng = { lat: number; lng: number }
 
@@ -82,12 +79,11 @@ export default function ResultMap({ guess, actual, photoSrc, onPhotoClick }: Pro
       style={{ height: '100%', width: '100%' }}
       className="rounded-lg"
     >
-      <TileLayer attribution={TILE_ATTRIBUTION} url={TILE_URL} className={TILE_CLASS} />
-      <MapCredit />
+      <BaseMap />
       <FitBounds guess={guess} actual={actual} />
       <Polyline
         positions={[[guess.lat, guess.lng], tip]}
-        pathOptions={{ color: '#5a594e', weight: 2, dashArray: '6' }}
+        pathOptions={{ color: '#1f4d33', weight: 2, dashArray: '6' }}
       />
       <CircleMarker center={[guess.lat, guess.lng]} radius={MARKER_RADIUS} pathOptions={GUESS_MARKER}>
         <Tooltip permanent direction="top" offset={[0, -10]} className="pin-label">

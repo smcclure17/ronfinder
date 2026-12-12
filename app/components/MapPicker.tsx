@@ -1,16 +1,13 @@
 'use client'
 
 import { useEffect } from 'react'
-import { MapContainer, TileLayer, CircleMarker, useMap, useMapEvents } from 'react-leaflet'
+import { MapContainer, CircleMarker, useMap, useMapEvents } from 'react-leaflet'
 import {
-  TILE_URL,
-  TILE_ATTRIBUTION,
-  TILE_CLASS,
   GUESS_MARKER,
   MARKER_RADIUS,
   showZoomButtons,
 } from './mapStyle'
-import MapCredit from './MapCredit'
+import BaseMap from './BaseMap'
 
 type Props = {
   guess: { lat: number; lng: number } | null
@@ -47,8 +44,7 @@ export default function MapPicker({ guess, onGuess }: Props) {
       style={{ height: '100%', width: '100%' }}
       className="rounded-lg"
     >
-      <TileLayer attribution={TILE_ATTRIBUTION} url={TILE_URL} className={TILE_CLASS} />
-      <MapCredit />
+      <BaseMap />
       <ClickHandler onGuess={onGuess} />
       <AutoResize />
       {guess && (
