@@ -189,7 +189,7 @@ export default function Game({ photos }: { photos: Photo[] }) {
         <h1 className="font-display text-5xl">
           <span className="text-forest">Ron</span>Finder
         </h1>
-        <p className="text-lg italic">It's like Geoguessr but for us</p>
+        <p className="text-lg italic">It's kinda like Geoguessr but for us</p>
         <Pill onClick={() => setPhase('guessing')} highlighted className="px-12 mt-2">
           Play
         </Pill>
