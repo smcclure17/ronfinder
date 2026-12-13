@@ -219,12 +219,16 @@ export default function Game({ photos }: { photos: Photo[] }) {
   if (phase === 'intro') {
     const count = NUMBER_WORDS[shuffled.length] ?? String(shuffled.length)
     return (
-      <div className="flex flex-col items-center justify-center min-h-dvh p-6 gap-2 text-center animate-fade-in">
-        <h1 className="font-display text-5xl">
+      <div className="flex flex-col items-center justify-center min-h-dvh p-6 gap-2 text-center">
+        <h1 className="font-display text-5xl animate-rise-in">
           <span className="text-forest">Ron</span>Finder
         </h1>
-        <p className="text-lg italic">kinda like Geoguessr but for us</p>
-        <Pill onClick={() => setPhase('guessing')} highlighted className="px-12 mt-2">
+        <p className="text-lg italic animate-rise-in [animation-delay:80ms]">kinda like Geoguessr but for us</p>
+        <Pill
+          onClick={() => setPhase('guessing')}
+          highlighted
+          className="px-12 mt-2 animate-rise-in [animation-delay:160ms]"
+        >
           Play
         </Pill>
       </div>
@@ -238,7 +242,7 @@ export default function Game({ photos }: { photos: Photo[] }) {
   if (phase === 'results' && result) {
     return (
       <div className="w-full max-w-2xl mx-auto flex flex-col h-dvh md:h-auto md:min-h-screen p-4 md:p-8 gap-4 md:gap-6">
-        <Progress total={shuffled.length} done={results.length} />
+        <Progress total={shuffled.length} done={results.length} popLast />
 
         <RoundScore key={round} points={result.where + result.when} />
 
@@ -252,10 +256,15 @@ export default function Game({ photos }: { photos: Photo[] }) {
         </div>
 
         <div className="grid grid-cols-2 gap-2">
-          <Tile label="Where" points={result.where}>
+          <Tile label="Where" points={result.where} className="[animation-delay:1.05s]">
             {formatMiles(result.miles)}
           </Tile>
-          <Tile label="When" points={result.when} note={`Taken ${formatTaken(photo.time)}`}>
+          <Tile
+            label="When"
+            points={result.when}
+            note={`Taken ${formatTaken(photo.time)}`}
+            className="[animation-delay:1.15s]"
+          >
             {formatDays(result.daysOff)}
           </Tile>
         </div>
@@ -280,15 +289,18 @@ export default function Game({ photos }: { photos: Photo[] }) {
       <div className="flex flex-col md:grid md:grid-cols-2 gap-8 flex-1 min-h-0">
         <div className="flex-1 min-h-0 flex flex-col gap-4 items-center justify-center md:relative md:min-h-96 md:rounded-lg md:overflow-hidden md:bg-beige">
           <Progress total={shuffled.length} done={results.length} className="md:hidden" />
-          {/* 8.5rem = padding + gaps + progress + button, keeping all of it on screen */}
-          <div className="w-full flex justify-center md:absolute md:inset-0">
+          {/* As wide as fits without exceeding the height left over (8.5rem =
+              padding + gaps + progress + button). Sized from the photo's known
+              aspect ratio, not the downloaded file's pixel size. */}
+          <div key={photo.name} className="w-full flex justify-center md:absolute md:inset-0 animate-photo-in">
             <Image
               src={photoSrc(photo)}
               alt="Where was this taken?"
               width={photo.width}
               height={photo.height}
               sizes={PHOTO_SIZES}
-              className="w-auto h-auto max-w-full max-h-[calc(100dvh-8.5rem)] rounded-lg md:w-full md:h-full md:max-w-none md:max-h-none md:object-cover md:rounded-none"
+              style={{ '--ratio': photo.width / photo.height } as React.CSSProperties}
+              className="w-[min(100%,calc((100dvh_-_8.5rem)_*_var(--ratio)))] h-auto rounded-lg md:w-full md:h-full md:object-cover md:rounded-none"
               loading="eager"
               fetchPriority="high"
             />
@@ -303,7 +315,7 @@ export default function Game({ photos }: { photos: Photo[] }) {
             role="dialog"
             aria-modal="true"
             aria-label="Your guess"
-            className="relative flex flex-col gap-5 w-full max-w-2xl mx-auto p-4 pt-14 md:p-0"
+            className="relative flex flex-col gap-5 w-full max-w-2xl mx-auto p-4 pt-14 md:p-0 max-md:animate-sheet-in"
           >
             <button
               onClick={() => setSheetOpen(false)}
@@ -404,7 +416,7 @@ function WhenPicker({
           <button
             key={name}
             onClick={() => onMonth(m)}
-            className={`h-10 rounded-md font-bold text-sm cursor-pointer transition-colors ${
+            className={`h-10 rounded-md font-bold text-sm cursor-pointer transition active:scale-95 ${
               m === month ? 'bg-forest text-white' : 'bg-beige'
             }`}
           >
@@ -419,7 +431,7 @@ function WhenPicker({
           <button
             key={d}
             onClick={() => onDay(d)}
-            className={`shrink-0 w-10 h-10 rounded-md text-sm font-semibold cursor-pointer transition-colors ${
+            className={`shrink-0 w-10 h-10 rounded-md text-sm font-semibold cursor-pointer transition active:scale-95 ${
               d === day ? 'bg-forest text-white' : 'bg-beige'
             }`}
           >
@@ -431,7 +443,17 @@ function WhenPicker({
   )
 }
 
-function Progress({ total, done, className = '' }: { total: number; done: number; className?: string }) {
+function Progress({
+  total,
+  done,
+  popLast = false,
+  className = '',
+}: {
+  total: number
+  done: number
+  popLast?: boolean
+  className?: string
+}) {
   return (
     <div className={`flex justify-center gap-2 ${className}`} aria-label={`Photo ${Math.min(done + 1, total)} of ${total}`}>
       {Array.from({ length: total }, (_, i) => (
@@ -439,7 +461,7 @@ function Progress({ total, done, className = '' }: { total: number; done: number
           key={i}
           className={`w-2.5 h-2.5 rounded-full ${
             i < done ? 'bg-forest' : i === done ? 'ring-2 ring-forest ring-inset' : 'bg-beige'
-          }`}
+          } ${popLast && i === done - 1 ? 'animate-pop' : ''}`}
         />
       ))}
     </div>
@@ -478,15 +500,17 @@ function Tile({
   label,
   points,
   note,
+  className = '',
   children,
 }: {
   label: string
   points: number
   note?: string
+  className?: string
   children: React.ReactNode
 }) {
   return (
-    <div className="bg-beige rounded-lg p-3 md:p-4 flex flex-col gap-0.5">
+    <div className={`bg-beige rounded-lg p-3 md:p-4 flex flex-col gap-0.5 animate-rise-in ${className}`}>
       <div className="flex justify-between items-baseline">
         <h3 className="text-sm font-bold">{label}</h3>
         <span className="text-xl font-bold tabular-nums">+{points}</span>
@@ -531,7 +555,11 @@ function Finished({ results, onPlayAgain }: { results: RoundResult[]; onPlayAgai
 
       <ol className="flex flex-col gap-2">
         {results.map((r, i) => (
-          <li key={i} className="bg-beige rounded-lg p-2 pr-4 flex items-center gap-3">
+          <li
+            key={i}
+            className="bg-beige rounded-lg p-2 pr-4 flex items-center gap-3 animate-rise-in"
+            style={{ animationDelay: `${150 + i * 60}ms` }}
+          >
             <Image
               src={photoSrc(r.photo)}
               alt=""
@@ -550,7 +578,10 @@ function Finished({ results, onPlayAgain }: { results: RoundResult[]; onPlayAgai
         ))}
       </ol>
 
-      <div className="flex justify-center gap-3">
+      <div
+        className="flex justify-center gap-3 animate-rise-in"
+        style={{ animationDelay: `${150 + results.length * 60}ms` }}
+      >
         <Pill onClick={share} highlighted className="px-8">
           Share
         </Pill>
@@ -603,7 +634,7 @@ function Pill({
     <button
       onClick={onClick}
       disabled={disabled}
-      className={`px-6 py-2 border border-black rounded-full text-lg font-semibold cursor-pointer transition-opacity disabled:cursor-default disabled:opacity-30 ${
+      className={`px-6 py-2 border border-black rounded-full text-lg font-semibold cursor-pointer transition active:scale-[0.97] disabled:cursor-default disabled:opacity-30 ${
         highlighted ? 'bg-black text-white' : 'bg-white text-black'
       } ${className}`}
     >

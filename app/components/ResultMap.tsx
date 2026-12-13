@@ -75,6 +75,7 @@ export default function ResultMap({ guess, actual, photoSrc, onPhotoClick }: Pro
     <MapContainer
       center={[actual.lat, actual.lng]}
       zoom={9}
+      zoomSnap={0.25}
       zoomControl={showZoomButtons()}
       style={{ height: '100%', width: '100%' }}
       className="rounded-lg"

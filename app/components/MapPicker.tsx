@@ -38,8 +38,10 @@ function AutoResize() {
 export default function MapPicker({ guess, onGuess }: Props) {
   return (
     <MapContainer
-      center={[42.42, -71.3]} // Worcester to the North Shore
-      zoom={9}
+      center={[42.4, -71.2]} // Greater Boston
+      zoom={9.5}
+      zoomSnap={0.25}
+      zoomDelta={0.5}
       zoomControl={showZoomButtons()}
       style={{ height: '100%', width: '100%' }}
       className="rounded-lg"
