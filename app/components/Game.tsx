@@ -1,12 +1,18 @@
 'use client'
 
 import { use, useEffect, useState } from 'react'
-import { browser } from 'react-dom'
+import { browser, preconnect, preload } from 'react-dom'
 import dynamic from 'next/dynamic'
 import Image, { getImageProps } from 'next/image'
+import { loadMapStyle } from './mapStyle'
 
-const MapPicker = dynamic(() => import('./MapPicker'), { ssr: false })
-const ResultMap = dynamic(() => import('./ResultMap'), { ssr: false })
+const loadMapPicker = () => import('./MapPicker')
+const loadResultMap = () => import('./ResultMap')
+const MapPicker = dynamic(loadMapPicker, { ssr: false })
+const ResultMap = dynamic(loadResultMap, { ssr: false })
+
+// Must match the guess screen's <Image sizes> so preloads hit the same URLs.
+const PHOTO_SIZES = '(min-width: 768px) 50vw, 100vw'
 
 type Photo = {
   name: string
@@ -108,6 +114,23 @@ function photoSrc(photo: Photo) {
   return `/images/photos/${photo.name}.jpg`
 }
 
+// Small version used as the photo pin on the results map
+function pinSrc(photo: Photo) {
+  return getImageProps({ src: photoSrc(photo), alt: '', width: 48, height: 64 }).props.src
+}
+
+function preloadPhoto(photo: Photo, fetchPriority: 'high' | 'low') {
+  const { props } = getImageProps({
+    src: photoSrc(photo),
+    alt: '',
+    width: photo.width,
+    height: photo.height,
+    sizes: PHOTO_SIZES,
+  })
+  preload(props.src, { as: 'image', imageSrcSet: props.srcSet, imageSizes: props.sizes, fetchPriority })
+  preload(pinSrc(photo), { as: 'image', fetchPriority: 'low' })
+}
+
 function pickPhotos(photos: Photo[]) {
   return shuffle(photos).slice(0, PHOTOS_PER_GAME)
 }
@@ -139,6 +162,17 @@ export default function Game({ photos }: { photos: Photo[] }) {
   const [day, setDay] = useState<number | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [photoOpen, setPhotoOpen] = useState(false)
+
+  // Fetch every photo in this game up front (current one first) so rounds
+  // don't wait on the network. preload() dedupes repeat calls.
+  shuffled.forEach((p, i) => preloadPhoto(p, i === round ? 'high' : 'low'))
+
+  useEffect(() => {
+    preconnect('https://tiles.openfreemap.org')
+    loadMapPicker()
+    loadResultMap()
+    loadMapStyle().catch(() => {})
+  }, [])
 
   const photo = shuffled[round]
   const result = results[round]
@@ -189,7 +223,7 @@ export default function Game({ photos }: { photos: Photo[] }) {
         <h1 className="font-display text-5xl">
           <span className="text-forest">Ron</span>Finder
         </h1>
-        <p className="text-lg italic">It's kinda like Geoguessr but for us</p>
+        <p className="text-lg italic">kinda like Geoguessr but for us</p>
         <Pill onClick={() => setPhase('guessing')} highlighted className="px-12 mt-2">
           Play
         </Pill>
@@ -212,7 +246,7 @@ export default function Game({ photos }: { photos: Photo[] }) {
           <ResultMap
             guess={result.guess}
             actual={{ lat: photo.lat, lng: photo.lon }}
-            photoSrc={getImageProps({ src: photoSrc(photo), alt: '', width: 48, height: 64 }).props.src}
+            photoSrc={pinSrc(photo)}
             onPhotoClick={() => setPhotoOpen(true)}
           />
         </div>
@@ -253,9 +287,10 @@ export default function Game({ photos }: { photos: Photo[] }) {
               alt="Where was this taken?"
               width={photo.width}
               height={photo.height}
-              sizes="(min-width: 768px) 50vw, 100vw"
+              sizes={PHOTO_SIZES}
               className="w-auto h-auto max-w-full max-h-[calc(100dvh-8.5rem)] rounded-lg md:w-full md:h-full md:max-w-none md:max-h-none md:object-cover md:rounded-none"
-              priority
+              loading="eager"
+              fetchPriority="high"
             />
           </div>
           <Pill onClick={() => setSheetOpen(true)} highlighted className="md:hidden px-12">
