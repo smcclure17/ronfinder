@@ -114,9 +114,9 @@ function photoSrc(photo: Photo) {
   return `/images/photos/${photo.name}.jpg`
 }
 
-// Small version used as the photo pin on the results map
+// Small version for the map pin and the guess-map thumbnail (sharp at 3x)
 function pinSrc(photo: Photo) {
-  return getImageProps({ src: photoSrc(photo), alt: '', width: 48, height: 64 }).props.src
+  return getImageProps({ src: photoSrc(photo), alt: '', width: 96, height: 128 }).props.src
 }
 
 function preloadPhoto(photo: Photo, fetchPriority: 'high' | 'low') {
@@ -327,8 +327,17 @@ export default function Game({ photos }: { photos: Photo[] }) {
 
             <div className="flex-1 min-h-48 md:min-h-80 flex flex-col gap-2">
               <span className="font-bold">Where?</span>
-              <div className="flex-1 rounded-lg overflow-hidden">
+              <div className="relative flex-1 rounded-lg overflow-hidden">
                 <MapPicker guess={pin} onGuess={(lat, lng) => setPin({ lat, lng })} />
+                {/* Phones only: the photo sits beside the map on desktop */}
+                <button
+                  onClick={() => setPhotoOpen(true)}
+                  aria-label="View photo"
+                  style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
+                  className="md:hidden absolute top-2 right-2 z-[1000] w-16 rounded-md overflow-hidden ring-2 ring-white shadow-md cursor-pointer transition active:scale-95"
+                >
+                  <Image src={pinSrc(photo)} alt="" fill unoptimized className="object-cover" />
+                </button>
               </div>
             </div>
 
@@ -356,6 +365,8 @@ export default function Game({ photos }: { photos: Photo[] }) {
           </div>
         </div>
       </div>
+
+      {photoOpen && <PhotoViewer photo={photo} onClose={() => setPhotoOpen(false)} />}
     </div>
   )
 }
